@@ -4,11 +4,5 @@
     <TargetFramework>netcoreapp3.1</TargetFramework>
   </PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\ErpNLayer.Business\ErpNLayer.Business.csproj" />
-    <ProjectReference Include="..\ErpNLayer.Core\ErpNLayer.Core.csproj" />
-    <ProjectReference Include="..\ErpNLayer.DataAccess\ErpNLayer.DataAccess.csproj" />
-  </ItemGroup>
-
 
 </Project>
