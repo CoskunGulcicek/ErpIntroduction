@@ -30,12 +30,12 @@ namespace AedErpCalendar.Models
         [EmailAddress(ErrorMessage ="Lütfen email alanını kontrol ediniz")]
         public string Email { get; set; }
 
-        [Required(ErrorMessage = "Lütfen randevu rengini belirtiniz.")]
+
         [Display(Name = "Randevu Rengi")]
         public string Color { get; set; }
 
 
-        [Display(Name = "Doktorum")]
+        [Display(Name = "Müdürüm")]
         public bool IsManager { get; set; }
     }
 }

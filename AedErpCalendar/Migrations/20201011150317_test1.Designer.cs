@@ -10,8 +10,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AedErpCalendar.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20201010113716_aed1")]
-    partial class aed1
+    [Migration("20201011150317_test1")]
+    partial class test1
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {

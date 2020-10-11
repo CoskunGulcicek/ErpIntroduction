@@ -81,12 +81,12 @@ namespace AedErpCalendar.Controllers
 
             if (result.Succeeded)
             {
-                bool roleCheck = model.IsManager ? AddRole("M") : AddRole("S");
+                bool roleCheck = model.IsManager ? AddRole("Manager") : AddRole("Secretary");
                 if (!roleCheck)
                 {
                     return View("Error");
                 }
-                _userManager.AddToRoleAsync(user, model.IsManager ? "M" : "S").Wait();
+                _userManager.AddToRoleAsync(user, model.IsManager ? "Manager" : "Secretary").Wait();
                 return RedirectToAction("Index", "Home");
             }
 
