@@ -24,35 +24,36 @@ namespace AedErpCalendar.Controllers
                 .Include(x => x.User).Select(x => new AppoinmentViewModel()
                 {
                     Manager = x.User.Name + " " + x.User.Surname,
-                    Customer    = x.UserName  + " " + x.UserSurname,
+                    UserName = x.UserName + " " + x.UserName,
                     StartDate = x.StartDate,
                     EndDate = x.EndDate,
                     Description = x.Description,
-                    UserId = x.UserId
+                    UserId = x.User.Id
                 });
             return Json(model);
         }
 
-        public JsonResult GetAppoinments(string userId = "")
+        public JsonResult GetAppoinmentsByDentist(string userId = "")
         {
             var model = _context.Appointments.Where(x => x.UserId == userId)
                 .Include(x => x.User).Select(x => new AppoinmentViewModel()
                 {
                     Manager = x.User.Name + " " + x.User.Surname,
-                    Customer = x.UserName + " " + x.UserSurname,
+                    UserName = x.UserName+ " " + x.UserSurname,
                     StartDate = x.StartDate,
                     EndDate = x.EndDate,
                     Description = x.Description,
-                    UserId = x.UserId
+                    UserId = x.User.Id
                 });
+
             return Json(model);
         }
 
         [HttpPost]
         public JsonResult AddOrUpdateAppoinment(AddorUpdateAppoinmentModel model)
         {
-            //gelen verileri validasyondan geçirmem gerekiyor ama burada yapmıyorum
-            if(model.Id == 0)//idsi yoksa eklenecek demektir else güncellenecek
+            //Validasyon
+            if (model.Id == 0)
             {
                 Appointment entity = new Appointment()
                 {
@@ -60,21 +61,21 @@ namespace AedErpCalendar.Controllers
                     StartDate = model.StartDate,
                     EndDate = model.EndDate,
                     UserName = model.UserName,
-                    UserSurname = model.UserSurname,
+                    UserSurname= model.UserSurname,
                     Description = model.Description,
                     UserId = model.UserId
                 };
+
                 _context.Add(entity);
                 _context.SaveChanges();
             }
-            else//else güncelliyoruz idye göre
+            else
             {
                 var entity = _context.Appointments.SingleOrDefault(x => x.Id == model.Id);
-                if(entity == null)
+                if (entity == null)
                 {
-                    return Json("Güncellenecek veri bulunamadı!");
+                    return Json("Güncellenecek veri bulunamadı.");
                 }
-
                 entity.UpdatedDate = DateTime.Now;
                 entity.UserName = model.UserName;
                 entity.UserSurname = model.UserSurname;
@@ -83,17 +84,19 @@ namespace AedErpCalendar.Controllers
                 entity.EndDate = model.EndDate;
                 entity.UserId = model.UserId;
 
-                _context.Add(entity);
+                _context.Update(entity);
                 _context.SaveChanges();
             }
+
             return Json("200");
         }
+
         public JsonResult DeleteAppointment(int id = 0)
         {
             var entity = _context.Appointments.SingleOrDefault(x => x.Id == id);
-            if(entity == null)
+            if (entity == null)
             {
-                return Json("Kayıt bulunamadı");
+                return Json("Kayıt bulunamadı.");
             }
             _context.Remove(entity);
             _context.SaveChanges();
