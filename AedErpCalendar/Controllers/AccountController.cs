@@ -31,7 +31,7 @@ namespace AedErpCalendar.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Login(LoginViewModel model)
+        public async Task<IActionResult> Login(LoginViewModel model)//login ekranımız
         {
             if (!ModelState.IsValid)
             {
@@ -77,9 +77,9 @@ namespace AedErpCalendar.Controllers
                 IsManager = model.IsManager
             };
 
-            IdentityResult result = _userManager.CreateAsync(user, model.Password).Result;
+            IdentityResult result = _userManager.CreateAsync(user, model.Password).Result;//kullanıcı oluşturuyor 
 
-            if (result.Succeeded)
+            if (result.Succeeded)//kullanıcı oluşturma başarılıysa rolu sekreterise rolünü sekreter yap değilse manager yap 
             {
                 bool roleCheck = model.IsManager ? AddRole("Manager") : AddRole("Secretary");
                 if (!roleCheck)
@@ -105,7 +105,7 @@ namespace AedErpCalendar.Controllers
             return View();
         }
 
-
+        //yukarıdan gelen rol bilgisi buraya gönderilir ve db ye eklenir
         private bool AddRole(string roleName)
         {
             if (!_roleManager.RoleExistsAsync(roleName).Result)
