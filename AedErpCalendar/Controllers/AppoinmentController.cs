@@ -23,11 +23,14 @@ namespace AedErpCalendar.Controllers
             var model = _context.Appointments
                 .Include(x => x.User).Select(x => new AppoinmentViewModel()
                 {
+                    Id = x.Id,
                     Manager = x.User.Name + " " + x.User.Surname,
-                    UserName = x.UserName + " " + x.UserName,
+                    UserName = x.UserName,
+                    UserSurname = x.UserSurname,
                     StartDate = x.StartDate,
                     EndDate = x.EndDate,
                     Description = x.Description,
+                    Color = x.User.Color,
                     UserId = x.User.Id
                 });
             return Json(model);
@@ -38,12 +41,15 @@ namespace AedErpCalendar.Controllers
             var model = _context.Appointments.Where(x => x.UserId == userId)
                 .Include(x => x.User).Select(x => new AppoinmentViewModel()
                 {
+                    Id = x.Id,
                     Manager = x.User.Name + " " + x.User.Surname,
-                    UserName = x.UserName+ " " + x.UserSurname,
+                    UserName = x.UserName,
+                    UserSurname = x.UserSurname,
                     StartDate = x.StartDate,
                     EndDate = x.EndDate,
                     Description = x.Description,
-                    UserId = x.User.Id
+                    Color = x.User.Color,
+                    UserId = x.User.Id 
                 });
 
             return Json(model);
@@ -67,7 +73,7 @@ namespace AedErpCalendar.Controllers
                 };
 
                 _context.Add(entity);
-                _context.SaveChanges();
+                 _context.SaveChanges();
             }
             else
             {

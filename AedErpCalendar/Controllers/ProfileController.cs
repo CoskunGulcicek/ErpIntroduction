@@ -6,6 +6,7 @@ using AedErpCalendar.Data.Entity;
 using AedErpCalendar.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace AedErpCalendar.Controllers
 {
@@ -29,10 +30,15 @@ namespace AedErpCalendar.Controllers
 
             if (_userManager.IsInRoleAsync(user, "Secretary").Result)
             {//sekreterse modeli aşağıdakilerle doldur ki ajanda ekranında doktorlara erişesin
+                var managers = _userManager.Users.Where(x => x.IsManager);
                 SecretaryViewModel model = new SecretaryViewModel()
                 {
                     User = user,
-                    Managers = _userManager.Users.Where(x => x.IsManager)
+                    Managers = managers,
+                    ManagersSelectList = managers.Select(n => new SelectListItem {
+                        Value = n.Id,
+                        Text = $"Mg. {n.Name} {n.Surname}"
+                    }).ToList()
                 };
                 return View("Secretary", model);
             }
@@ -52,6 +58,6 @@ namespace AedErpCalendar.Controllers
         public IActionResult Manager()
         {
             return View();
-        }
+        } 
     }
 }
