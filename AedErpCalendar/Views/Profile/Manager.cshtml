@@ -1,7 +1,484 @@
-﻿
+﻿@model SecretaryViewModel
 @{
     ViewData["Title"] = "Manager";
 }
 
 <h1>Manager</h1>
 
+@section Styles {
+    <link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
+    <link href='/lib/fullcalendar/core/main.css' rel='stylesheet' />
+    <link href='/lib/fullcalendar/daygrid/main.css' rel='stylesheet' />
+    <link href="~/lib/fullcalendar/timegrid/main.css" rel="stylesheet" />
+    <link href="~/lib/fullcalendar/list/main.css" rel="stylesheet" />
+    <link href="~/lib/fullcalendar/bootstrap/main.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tempusdominus-bootstrap-4/5.0.1/css/tempusdominus-bootstrap-4.min.css" />
+}
+
+<!-- Modal -->
+<div class="modal fade" id="saveModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Randevu Ekleme/Güncelleme</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <input hidden id="apointmentId" />
+                    <div class="row">
+                        <div class="from-group col-md-6">
+                            <label class="form-control-label">Başlangıç Tarihi</label>
+                            <div class="input-group date" id="datetimepicker1" data-target-input="nearest">
+                                <input id="inputStartDate" type="text" class="form-control datetimepicker-input" data-target="#datetimepicker1" />
+                                <div class="input-group-append" data-target="#datetimepicker1" data-toggle="datetimepicker">
+                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="from-group col-md-6">
+                            <label class="form-control-label">Bitiş Tarihi</label>
+                            <div class="input-group date" id="datetimepicker2" data-target-input="nearest">
+                                <input id="inputEndDate" type="text" class="form-control datetimepicker-input" data-target="#datetimepicker2" />
+                                <div class="input-group-append" data-target="#datetimepicker2" data-toggle="datetimepicker">
+                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="from-group col-md-6">
+                            <label class="form-control-label">Görüşülecek Kişi İsmi :</label>
+                            <input id="inputUserName" type="text" class="form-control" />
+                        </div>
+                        <div class="from-group col-md-6">
+                            <label class="form-control-label">Görüşülecek Kişi Soyismi :</label>
+                            <input id="inputUserSurname" type="text" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="from-group col-md-6">
+                            <label class="form-control-label">Açıklama :</label>
+                            <input id="inputDescription" type="text" class="form-control" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label class="form-control-label">Manager : </label>
+                            <select id="selectManagerId" class="form-control" asp-items="@Model.ManagersSelectList">
+                                <option value="0">Lütfen ilgili manageri seçiniz.</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button id="btnSave" type="button" class="btn btn-primary">Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="detailModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Randevu Detayları</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="row">
+                        <div class="from-group col-md-6">
+                            <label class="form-control-label">Başlangıç Tarihi</label>
+                            <div class="input-group date" id="datetimepicker1" data-target-input="nearest">
+                                <input disabled id="inputStartDateDetail" type="text" class="form-control datetimepicker-input" data-target="#datetimepicker1" />
+                                <div class="input-group-append" data-target="#datetimepicker1" data-toggle="datetimepicker">
+                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="from-group col-md-6">
+                            <label class="form-control-label">Bitiş Tarihi</label>
+                            <div class="input-group date" id="datetimepicker2" data-target-input="nearest">
+                                <input disabled id="inputEndDateDetail" type="text" class="form-control datetimepicker-input" data-target="#datetimepicker2" />
+                                <div class="input-group-append" data-target="#datetimepicker2" data-toggle="datetimepicker">
+                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="from-group col-md-6">
+                            <label class="form-control-label">Görüşülecek Kişi İsmi :</label>
+                            <input disabled id="inputUserNameDetail" type="text" class="form-control" />
+                        </div>
+                        <div class="from-group col-md-6">
+                            <label class="form-control-label">Görüşülecek Kişi Soyismi :</label>
+                            <input disabled id="inputUserSurnameDetail" type="text" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="from-group col-md-6">
+                            <label class="form-control-label">Açıklama :</label>
+                            <input disabled id="inputDescriptionDetail" type="text" class="form-control" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label class="form-control-label">Manager : </label>
+                            <select disabled id="selectManagerIdDetail" class="form-control" asp-items="@Model.ManagersSelectList">
+                                <option value="0">Lütfen ilgili manageri seçiniz.</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="btnDelete" type="button" class="btn btn-outline-danger">Sil</button>
+                <button id="btnUpdate" type="button" class="btn btn-outline-primary">Güncelle</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Aed Call Center</h5>
+                <h6 class="card-subtitle mb-2 text-muted">@Model.User.Name @Model.User.Surname</h6>
+                <p class="card-text">aed randevu sistemine hoş geldiniz.</p>
+                <a href="/Account/Logout" class="card-link">Çıkış Yap</a>
+            </div>
+        </div>
+        <br />
+        <ul class="list-group">
+            @foreach (var item in Model.Managers)
+            {
+                <li data-value="@item.Id" class="list-group-item">M. @item.Name @item.Surname<button class="btn btn-sm mt-2 pull-right" style="background-color:@item.Color;"></button></li>
+            }
+
+        </ul>
+    </div>
+    <div class="col-md-9">
+        <div class="card">
+            <div class="card-body">
+                <div id="calendar">
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment-timezone/0.5.31/moment-timezone-with-data-10-year-range.js"></script>
+    <script src='~/lib/fullcalendar/core/main.js'></script>
+    <script src='~/lib/fullcalendar/moment/main.js'></script>
+    <script src='~/lib/fullcalendar/moment-timezone/main.js'></script>
+    <script src="/lib/fullcalendar/daygrid/main.js"></script>
+    <script src="~/lib/fullcalendar/timegrid/main.js"></script>
+    <script src="~/lib/fullcalendar/list/main.js"></script>
+    <script src="~/lib/fullcalendar/interaction/main.js"></script>
+    <script src="~/lib/fullcalendar/bootstrap/main.js"></script>
+    <script src="~/lib/fullcalendar/core/locales/tr.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/tempusdominus-bootstrap-4/5.0.1/js/tempusdominus-bootstrap-4.min.js"></script>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var calendarEl = document.getElementById('calendar');
+            var selectedEvent = null;
+            var events = [];
+
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                plugins: ['interaction', 'dayGrid', 'timeGrid', 'list', 'bootstrap', 'momentTimezone'],
+                timeZone: 'Europe/Istanbul',
+                themeSystem: 'bootstrap',
+                bootstrapFontAwesome: {
+                    dayGridMonth: 'calendar',
+                    prev: 'fa-chevron-circle-left',
+                    next: 'fa-chevron-circle-right',
+                    listWeek: 'fa-list'
+                },
+                locale: 'tr',
+                header: {
+                    left: 'prev, next, today',
+                    center: 'title',
+                    right: 'dayGridMonth, timeGridWeek, timeGridForFourDay, listWeek'
+                },
+                footer: {
+                    left: 'prevYear',
+                    right: 'nextYear'
+                },
+                minTime: '08:00:00',
+                maxTime: '21:00:00',
+                snapDuration: '00:15:00',
+                slotLabelFormat: {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                },
+                fixedWeekCount: true,
+                showNonCurrentDates: false,
+                contentHeight: 650,
+                defaultView: 'dayGridMonth',
+                weekends: true,
+                //hiddenDays : [0], // günleri gizlemek 0 index demek pazar demek 6 da cumartesi demek oluyor
+                allDaySlot: false,
+                titleFormat: {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                },
+                titleRangeSeparator: ' / ',
+                columnHeaderFormat: {
+                    weekday: 'long'
+                },
+                views: {
+                    timeGridForFourDay: {
+                        type: 'timeGrid',
+                        duration: { days: 4 },
+                        buttonText: '4 Gün'
+                    }
+                },
+                eventTimeFormat: {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                },
+
+                events: [],
+                selectable: true,
+
+                select: function (selectionInfo) {
+                    console.log(selectionInfo);
+
+                    selectedEvent = {
+                        id: 0,
+                        start: moment(selectionInfo.start),
+                        end: moment(selectionInfo.end),
+                        userName: "",
+                        userSurname: "",
+                        description: "",
+                        managerId: 0
+                    }
+                    openAddOrUpdateModal();
+                },
+                eventClick: function (info) {
+                    selectedEvent = {
+                        id: info.event.id,
+                        start: moment(info.event.start),
+                        end: moment(info.event.end),
+                        userName: info.event.extendedProps.UserName,
+                        userSurname: info.event.extendedProps.userSurname,
+                        description: info.event.extendedProps.description,
+                        managerId: info.event.extendedProps.userId
+                    };
+
+                    $('#selectManagerIdDetail').val(info.event.extendedProps.userId);
+                    $('#inputStartDateDetail').val(moment(info.event.start).format('DD/MM/YYYY HH:ss'));
+                    $('#inputEndDateDetail').val(moment(info.event.end).format('DD/MM/YYYY HH:ss'));
+                    $('#inputUserNameDetail').val(info.event.extendedProps.userName);
+                    $('#inputUserSurnameDetail').val(info.event.extendedProps.userSurname);
+                    $('#inputDescriptionDetail').val(info.event.extendedProps.description);
+
+                    $('#detailModal').modal();
+                },
+                editable: true,
+                eventDrop: function (dropEventInfo) {
+                    var appointment = {
+                        Id: dropEventInfo.event.id,
+                        UserId: dropEventInfo.event.extendedProps.userId,
+                        StartDate: moment(dropEventInfo.event.start).format('DD/MM/YYYY HH:mm'),
+                        EndDate: moment(dropEventInfo.event.end).format('DD/MM/YYYY HH:mm'),
+                        UserName: dropEventInfo.event.extendedProps.userName,
+                        UserSurname: dropEventInfo.event.extendedProps.userSurname,
+                        Description: dropEventInfo.event.extendedProps.description
+                    }
+                    saveAppointment(appointment);
+                },
+                eventResize: function (dropEventInfo) {
+                    var appointment = {
+                        Id: dropEventInfo.event.id,
+                        UserId: dropEventInfo.event.extendedProps.userId,
+                        StartDate: moment(dropEventInfo.event.start).format('DD/MM/YYYY HH:mm'),
+                        EndDate: moment(dropEventInfo.event.end).format('DD/MM/YYYY HH:mm'),
+                        UserName: dropEventInfo.event.extendedProps.userName,
+                        UserSurname: dropEventInfo.event.extendedProps.userSurname,
+                        Description: dropEventInfo.event.extendedProps.description
+                    }
+                    saveAppointment(appointment);
+                },
+
+
+
+            });
+
+            calendar.render();
+            getAppointments();
+            $('#datetimepicker1, #datetimepicker2').datetimepicker({
+                format: 'DD/MM/YYYY HH:mm'
+            });
+
+            function getAppointments() {
+                $.ajax({
+                    type: 'GET',
+                    url: '/Appoinment/GetAppoinments',
+                    success: function (response) {
+                        events = [];
+                        var sources = calendar.getEventSources();
+                        for (var i = 0; i < sources.length; i++) {
+                            sources[i].remove();
+                        }
+                        for (var i = 0; i < response.length; i++) {
+                            events.push({
+                                id: response[i].id,
+                                title: response[i].managerId,
+                                userName: response[i].userName,
+                                userSurname: response[i].userSurname,
+                                start: response[i].startDate,
+                                end: response[i].endDate,
+                                description: response[i].description,
+                                color: response[i].color,
+                                userId: response[i].userId
+                            });
+                        }
+                        calendar.addEventSource(events);
+                    },
+                    error: function () {
+                        $('#saveModal').modal('hide');
+                        alertify.error('Randevunuz başarıyla eklendi');
+                    }
+                });
+            };
+
+            function getAppointmentsByDentist(dentistId) {
+                $.ajax({
+                    type: 'GET',
+                    url: '/Appoinment/GetAppoinmentsByDentist?userId=' + dentistId,
+                    success: function (response) {
+                        events = [];
+                        var sources = calendar.getEventSources();
+                        for (var i = 0; i < sources.length; i++) {
+                            sources[i].remove();
+                        }
+                        for (var i = 0; i < response.length; i++) {
+                            events.push({
+                                id: response[i].id,
+                                title: response[i].manager,
+                                userName: response[i].userName,
+                                userSurname: response[i].userSurname,
+                                start: response[i].startDate,
+                                end: response[i].endDate,
+                                description: response[i].description,
+                                color: response[i].color,
+                                userId: response[i].userId
+                            });
+                        }
+                        calendar.addEventSource(events);
+                    },
+                    error: function () {
+                        $('#saveModal').modal('hide');
+                        alertify.error('Randevunuz eklenirken bir problem oluştu.');
+                    }
+                });
+            }
+
+
+            function openAddOrUpdateModal() {
+                if (selectedEvent != null) {
+                    $('#apointmentId').val(selectedEvent.id);
+                    $('#inputStartDate').val(selectedEvent.start.format('DD/MM/YYYY HH:mm'));
+                    $('#inputEndDate').val(selectedEvent.end.format('DD/MM/YYYY HH:mm'));
+                    $('#inputUserName').val(selectedEvent.userName);
+                    $('#inputUserSurname').val(selectedEvent.userSurname);
+                    $('#inputDescription').val(selectedEvent.description);
+                    $('#selectManagerId').val(selectedEvent.managerId);
+                }
+
+                $('#saveModal').modal();
+            }
+
+            function saveAppointment(data) {
+
+                $.ajax({
+                    type: 'POST',
+                    url: '/Appoinment/AddOrUpdateAppoinment',
+                    data: data,
+                    success: function (response) {
+                        if (response === "200") {
+                            getAppointments();
+                            $('#saveModal').modal('hide');
+                            data.Id === "0" ? alertify.success('Randevu Başarılı Şekilde Eklendi.') : alertify.success('Randevu Baraıyla Güncellenmiştir.');
+                        } else {
+                            $('#saveModal').modal('hide');
+                            alertify.warning('Randevu oluşturulamadı.');
+                        }
+                    },
+                    error: function () {
+                        $('#saveModal').modal('hide');
+                        alertify.warning('Bir erişim hata oluştu.');
+                    }
+                });
+            }
+
+            $('#btnSave').click(function () {
+
+                if ($('#inputUserName').val() === "") {
+                    alertify.warning("Kullanıcı belirtilmelidir");
+                    return;
+                }
+                if ($('#inputUserSurname').val() === "") {
+                    alertify.warning("Kullanıcı soyadi belirtilmelidir");
+                    return;
+                }
+
+                var appointment = {
+                    Id: $('#apointmentId').val(),
+                    UserId: $('#selectManagerId').val(),
+                    StartDate: $('#inputStartDate').val(),
+                    EndDate: $('#inputEndDate').val(),
+                    UserName: $('#inputUserName').val(),
+                    UserSurname: $('#inputUserSurname').val(),
+                    Description: $('#inputDescription').val()
+                }
+
+
+                saveAppointment(appointment);
+            });
+            $('#btnUpdate').click(function () {
+                $('#detailModal').modal('hide');
+                openAddOrUpdateModal();
+            });
+
+            $('#btnDelete').click(function () {
+                if (confirm('Randevuyu silmek istediğinize emin misiniz?')) {
+                    $.ajax({
+                        type: 'GET',
+                        url: '/Appoinment/DeleteAppointment?id=' + selectedEvent.id,
+                        success: function (response) {
+                            if (response === '200') {
+                                var event = calendar.getEventById(selectedEvent.id);
+                                event.remove();
+                                $('#detailModal').modal('hide');
+                                alertify.success('Randevunuz silinmiştir.');
+                            }
+                        },
+                        error: function () {
+                            $('#detailModal').modal('hide');
+                            alertify.error('Randevunuz silinirken bir problem oluştu.');
+                        }
+                    });
+                }
+            });
+
+            $('.list-group-item').click(function () {
+                $('.list-group-item').removeClass('active');
+                $(this).addClass('active');
+                getAppointmentsByDentist($(this).data('value'));
+            });
+        });
+    </script>
+}
